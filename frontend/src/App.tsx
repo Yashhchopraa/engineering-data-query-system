@@ -20,6 +20,7 @@ import {
   Settings,
   FileBarChart,
   Database,
+  Download,
   User,
   Circle,
   Square,
@@ -33,6 +34,7 @@ import {
 } from "lucide-react";
 
 import "./App.css";
+import { downloadQueryResults } from "./queryResultsCsv";
 
 import EngineeringViewer from "./components/EngineeringViewer";
 import type { ViewerComponent } from "./components/EngineeringViewer";
@@ -105,6 +107,11 @@ function App() {
 
   const [hasSearched, setHasSearched] =
     useState(false);
+
+  const [queryStatus, setQueryStatus] =
+    useState<"idle" | "loading" | "success" | "error">("idle");
+
+  const querySequence = useRef(0);
 
   const [selectedComponent, setSelectedComponent] =
     useState<ViewerComponent | null>(null);
@@ -189,7 +196,10 @@ const [activeTab, setActiveTab] =
 
   const searchComponents = async () => {
 
+    const sequence = ++querySequence.current;
     setHasSearched(true);
+    setQueryStatus("loading");
+    setHighlightedIds(new Set());
 
     setSelectedComponent(null);
 
@@ -265,10 +275,16 @@ const [activeTab, setActiveTab] =
         );
 
 
+      if (sequence !== querySequence.current) return;
+
       setHighlightedIds(ids);
+      setQueryStatus("success");
 
 
     } catch (error) {
+
+      if (sequence !== querySequence.current) return;
+      setQueryStatus("error");
 
       console.error(
         "Failed to query components:",
@@ -289,6 +305,9 @@ const [activeTab, setActiveTab] =
   ===================================================== */
 
   const clearFilters = () => {
+
+    ++querySequence.current;
+    setQueryStatus("idle");
 
     setDiscipline("");
 
@@ -2336,7 +2355,20 @@ const [activeTab, setActiveTab] =
 
           {activeTab === "results" && (
 
-            <div className="results-content">
+            <div className="results-content query-results" aria-busy={queryStatus === "loading"}>
+
+              {queryStatus === "loading" && (
+                <div className="empty-results" role="status">
+                  <p>Searching components…</p>
+                </div>
+              )}
+
+              {queryStatus === "error" && (
+                <div className="empty-results" role="alert">
+                  <h3>Search unavailable</h3>
+                  <p>Check the API connection and try again.</p>
+                </div>
+              )}
 
               {!hasSearched && (
 
@@ -2365,7 +2397,7 @@ const [activeTab, setActiveTab] =
               )}
 
 
-              {hasSearched &&
+              {queryStatus === "success" &&
                 filteredComponents.length === 0 && (
 
                 <div className="empty-results">
@@ -2388,9 +2420,21 @@ const [activeTab, setActiveTab] =
               )}
 
 
-              {hasSearched &&
+              {queryStatus === "success" &&
                 filteredComponents.length > 0 && (
 
+                <>
+                  <div className="query-results-toolbar">
+                    <span>{filteredComponents.length} matches</span>
+                    <button
+                      type="button"
+                      className="secondary-action"
+                      onClick={() => downloadQueryResults(filteredComponents)}
+                    >
+                      <Download size={15} aria-hidden="true" />
+                      Export CSV
+                    </button>
+                  </div>
                 <div className="results-list">
 
                   {filteredComponents.map(
@@ -2482,6 +2526,7 @@ const [activeTab, setActiveTab] =
                   )}
 
                 </div>
+                </>
 
               )}
 

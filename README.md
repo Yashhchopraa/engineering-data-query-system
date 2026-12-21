@@ -142,17 +142,26 @@ npm --prefix frontend run dev -- --strictPort
 - **Interactive API docs:** http://127.0.0.1:8000/docs
 - **Example query:** http://127.0.0.1:8000/api/query?discipline=Piping&component_type=Valve
 
-In the UI, filter for Piping valves, run the query, then inspect a matching component in the 2D viewer. If the frontend cannot connect, verify that the API is running on port 8000 and that Vite is using port 5173. On Windows, `.\run.ps1 start` is an optional shortcut after installation.
+If the frontend cannot connect, verify that the API is running on port 8000 and that Vite is using port 5173. On Windows, `.\run.ps1 start` is an optional shortcut after installation.
 
-### 3. Verify the build
+### 3. Try a 60-second demo
+
+1. Open the **Explorer** at http://localhost:5173 and choose **Piping** under **Discipline**.
+2. Enter **Valve** as the component type and click **Search Components**. The bundled dataset returns 53 matching valves and highlights them in the 2D viewer.
+3. In **Results**, click **Export CSV**. The download, `engineering-query-results.csv`, contains the same 53 rows, with the component ID, type, discipline, and zone. Click any result card to inspect it in the viewer.
+
+![Engineering Data Explorer showing 53 Piping valve matches, highlighted on the map, and the Export CSV button](docs/query-export-demo.webp)
+
+### 4. Verify the build
 
 ```sh
 python -m pip install -r requirements-dev.txt
 python -m unittest backend.tests.test_api -v
+npm --prefix frontend test
 npm --prefix frontend run build
 ```
 
-The API smoke tests cover startup, a filtered query against the bundled data, and a missing component.
+The API smoke tests cover startup, a filtered query against the bundled data, and a missing component. The frontend tests check CSV formatting, row order, and spreadsheet formula handling.
 
 ---
 
