@@ -2,9 +2,9 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100%2B-009688.svg)](https://fastapi.tiangolo.com/)
-[![React](https://img.shields.io/badge/React-18-61DAFB.svg)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6.svg)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-5.0-646CFF.svg)](https://vitejs.dev/)
+[![React](https://img.shields.io/badge/React-19-61DAFB.svg)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6.svg)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF.svg)](https://vitejs.dev/)
 
 An end-to-end academic prototype for processing, querying, and visually exploring heterogeneous engineering component data using an **Entity-Attribute-Value (EAV)** schema transformed into a **Canonical Analytical Model**.
 
@@ -66,8 +66,8 @@ This project bridges that gap by providing a full pipeline:
 | --- | --- |
 | **Backend API** | Python 3.x, FastAPI, Pydantic, Uvicorn |
 | **Database & Analytics** | SQLite, Pandas, NumPy |
-| **Frontend UI** | React 18, TypeScript, Vite, SVG, Lucide React |
-| **Testing & Scripting** | `unittest`, Matplotlib, PowerShell Automation |
+| **Frontend UI** | React 19, TypeScript 6, Vite 8, SVG, Lucide React |
+| **Testing & Scripting** | `unittest`, FastAPI TestClient, Matplotlib, PowerShell Automation |
 
 ---
 
@@ -94,6 +94,7 @@ engineering-data-query-system/
 ├── results/                  # Generated figures, tables, and benchmark reports
 ├── scripts/                  # Data transformation, generation, and profiling tools
 ├── requirements.txt          # Python dependencies
+├── requirements-dev.txt      # API test dependencies
 ├── package.json              # Node.js dependencies
 └── run.ps1                   # Unified PowerShell control script
 
@@ -103,49 +104,55 @@ engineering-data-query-system/
 
 ## 🚀 Quick Start Guide
 
-### Prerequisites
+The repository includes a synthetic canonical dataset, so the demo does not need an Azure account, API key, or data-generation step.
 
-* **Python 3.10+**
-* **Node.js 18+** & `npm`
-* **PowerShell** (for automated execution)
+### 1. Install dependencies
 
-### 1. Setup & Installation
+Use Python 3.10 or newer and Node.js 24 LTS with npm.
 
-Clone the repository and install dependencies:
-
-```powershell
-# Clone the repository
-git clone [https://github.com/Yashhchopraa/engineering-data-query-system.git](https://github.com/Yashhchopraa/engineering-data-query-system.git)
+```sh
+git clone https://github.com/Yashhchopraa/engineering-data-query-system.git
 cd engineering-data-query-system
-
-# Create and activate Python Virtual Environment
 python -m venv .venv
-.\.venv\Scripts\activate
-
-# Install Backend Dependencies
-pip install -r requirements.txt
-
-# Install Frontend Dependencies
-cd frontend
-npm install
-cd ..
-
 ```
 
-### 2. Running the Application
+Activate the virtual environment:
 
-Use the consolidated PowerShell utility script `run.ps1`:
+- Windows PowerShell: `.\.venv\Scripts\Activate.ps1`
+- macOS or Linux: `source .venv/bin/activate`
 
-```powershell
-# Start both Backend API and Frontend Dev Server
-.\run.ps1 start
-
+```sh
+python -m pip install -r requirements.txt
+npm --prefix frontend ci
 ```
 
-Once started, access the interfaces at:
+### 2. Start the API and frontend
 
-* **Frontend App:** `http://localhost:5173`
-* **Backend Swagger Docs:** `http://127.0.0.1:8000/docs`
+From the repository root, run the following in separate terminals. Activate the virtual environment in the first terminal if needed.
+
+```sh
+python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
+
+```sh
+npm --prefix frontend run dev -- --strictPort
+```
+
+- **Frontend:** http://localhost:5173
+- **Interactive API docs:** http://127.0.0.1:8000/docs
+- **Example query:** http://127.0.0.1:8000/api/query?discipline=Piping&component_type=Valve
+
+In the UI, filter for Piping valves, run the query, then inspect a matching component in the 2D viewer. If the frontend cannot connect, verify that the API is running on port 8000 and that Vite is using port 5173. On Windows, `.\run.ps1 start` is an optional shortcut after installation.
+
+### 3. Verify the build
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m unittest backend.tests.test_api -v
+npm --prefix frontend run build
+```
+
+The API smoke tests cover startup, a filtered query against the bundled data, and a missing component.
 
 ---
 
